@@ -49,10 +49,16 @@ app.post('/api/products', async (req, res) => {
 });
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+app.param('id', (req, res, next, id) => {
+  if (!UUID_REGEX.test(id)) {
+    return res.status(404).json({ error: 'Product not found' });
+  }
+
+  next();
+});
+
 app.get('/api/products/:id', async (req, res) => {
   const { id } = req.params;
-  if (!UUID_REGEX.test(id)) return res.status(404).json({ error: 'Product not found' });
-
   const { rows } = await pool.query(
     `SELECT id, name, price::float8 AS price, category, created_at
      FROM products
@@ -60,8 +66,19 @@ app.get('/api/products/:id', async (req, res) => {
     [id]
   );
 
-  if (rows.length === 0) return res.status(404).json({ error: 'Product not found' });
+  if (rows.length === 0) {
+    return res.status(404).json({ error: 'Product not found' });
+  }
+
   res.json(rows[0]);
+});
+
+app.delete('/api/products/:id', async (req, res) => {
+  const { id } = req.params;
+  const { rowCount } = await pool.query('DELETE FROM products WHERE id = $1', [id]);
+
+  if (rowCount === 0) return res.status(404).json({ error: 'Product not found' });
+  res.status(204).end();
 });
 
 const port = process.env.PORT ?? 3000;
