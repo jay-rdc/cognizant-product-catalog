@@ -9,5 +9,12 @@ app.get('/api/health', async (req, res) => {
   res.json({ status: 'ok' });
 });
 
+app.get('/api/products', async (req, res) => {
+  const { rows } = await pool.query(
+    'SELECT id, name, price::float8 AS price, category, created_at FROM products ORDER BY id'
+  );
+  res.json(rows);
+});
+
 const port = process.env.PORT ?? 3000;
 app.listen(port, () => console.log(`API listening on http://localhost:${port}`));
