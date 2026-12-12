@@ -1,12 +1,6 @@
-<button type="button" (click)="formOpen.set(true); productFormDialog.showModal()">
-  Add Product
-</button>
-
-@if (products.error()) {
-  <p>Couldn't load products.</p>
-} @else if (productList(); as list) {
-  <label>
-    Category
+<div class="toolbar">
+  <label class="filter">
+    <span>Category</span>
     <select #categorySelect (change)="category.set(categorySelect.value)">
       <option value="" [selected]="category() === ''">All categories</option>
       @for (c of categories.hasValue() ? categories.value() : []; track c) {
@@ -15,53 +9,71 @@
     </select>
   </label>
 
-  @if (deleteError()) {
-    <p role="alert">{{ deleteError() }}</p>
-  }
+  <button
+    type="button"
+    class="btn btn-primary"
+    (click)="formOpen.set(true); productFormDialog.showModal()"
+  >
+    <span aria-hidden="true">+</span> Add Product
+  </button>
+</div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Category</th>
-        <th>Price</th>
-        <th><span class="visually-hidden">Actions</span></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (p of list; track p.id) {
-        <tr>
-          <td>{{ p.name }}</td>
-          <td>{{ p.category }}</td>
-          <td>{{ p.price | currency: 'PHP' }}</td>
-          <td>
-            <button
-              type="button"
-              (click)="selectedProduct.set(p); formOpen.set(true); productFormDialog.showModal()"
-              [attr.aria-label]="'Edit ' + p.name"
-            >
-              Edit
-            </button>
-            <button
-              type="button"
-              (click)="deleteProduct(p)"
-              [disabled]="deletingIds().has(p.id)"
-              [attr.aria-label]="'Delete ' + p.name"
-            >
-              {{ deletingIds().has(p.id) ? 'Deleting…' : 'Delete' }}
-            </button>
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="4">
-            {{ category() ? 'No products in "' + category() + '".' : 'No products yet.' }}
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
+@if (deleteError()) {
+  <p class="alert" role="alert">{{ deleteError() }}</p>
 }
+
+<div class="card">
+  @if (products.error()) {
+    <p class="state">Couldn't load products.</p>
+  } @else if (productList(); as list) {
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Category</th>
+          <th class="num">Price</th>
+          <th><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of list; track p.id) {
+          <tr>
+            <td class="name">{{ p.name }}</td>
+            <td><span class="badge">{{ p.category }}</span></td>
+            <td class="num">{{ p.price | currency: 'PHP' }}</td>
+            <td class="actions">
+              <button
+                type="button"
+                class="btn btn-sm btn-ghost"
+                (click)="selectedProduct.set(p); formOpen.set(true); productFormDialog.showModal()"
+                [attr.aria-label]="'Edit ' + p.name"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-danger"
+                (click)="deleteProduct(p)"
+                [disabled]="deletingIds().has(p.id)"
+                [attr.aria-label]="'Delete ' + p.name"
+              >
+                {{ deletingIds().has(p.id) ? 'Deleting…' : 'Delete' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="state">
+              {{ category() ? 'No products in "' + category() + '".' : 'No products yet.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p class="state">Loading products…</p>
+  }
+</div>
 
 <dialog #productFormDialog (close)="formOpen.set(false); selectedProduct.set(null)">
   @if (formOpen()) {

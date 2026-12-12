@@ -1,16 +1,40 @@
 form {
   display: flex;
   flex-direction: column;
+  gap: 4px;
+
+  > h2 {
+    margin-bottom: 16px;
+    font-size: 18px;
+    font-weight: 650;
+  }
 
   > label {
     display: flex;
     flex-direction: column;
+    gap: 6px;
   }
 
   > .action-btns {
     display: flex;
-    margin-top: 16px;
+    margin-top: 12px;
     gap: 8px;
     justify-content: flex-end;
   }
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.error {
+  min-height: 1.25em;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--danger);
 }
