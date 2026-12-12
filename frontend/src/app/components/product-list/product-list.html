@@ -5,12 +5,17 @@
 @if (products.error()) {
   <p>Couldn't load products.</p>
 } @else if (products.hasValue()) {
+  @if (deleteError()) {
+    <p role="alert">{{ deleteError() }}</p>
+  }
+
   <table>
     <thead>
       <tr>
         <th>Name</th>
         <th>Category</th>
         <th>Price</th>
+        <th><span class="visually-hidden">Actions</span></th>
       </tr>
     </thead>
     <tbody>
@@ -19,10 +24,20 @@
           <td>{{ p.name }}</td>
           <td>{{ p.category }}</td>
           <td>{{ p.price | currency: 'PHP' }}</td>
+          <td>
+            <button
+              type="button"
+              (click)="deleteProduct(p)"
+              [disabled]="deletingIds().has(p.id)"
+              [attr.aria-label]="'Delete ' + p.name"
+            >
+              {{ deletingIds().has(p.id) ? 'Deleting…' : 'Delete' }}
+            </button>
+          </td>
         </tr>
       } @empty {
         <tr>
-          <td colspan="3">No products yet.</td>
+          <td colspan="4">No products yet.</td>
         </tr>
       }
     </tbody>

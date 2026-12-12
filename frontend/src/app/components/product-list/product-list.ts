@@ -1,5 +1,5 @@
-import { httpResource } from '@angular/common/http';
-import { Component, signal } from '@angular/core';
+import { HttpClient, httpResource } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
 import { Product } from '../../shapes/product';
 import { CurrencyPipe } from '@angular/common';
 import { ProductForm } from '../product-form/product-form';
@@ -11,7 +11,37 @@ import { ProductForm } from '../product-form/product-form';
   imports: [CurrencyPipe, ProductForm],
 })
 export class ProductList {
+  private readonly http = inject(HttpClient);
+
   protected readonly products = httpResource<Product[]>(() => '/api/products');
   protected readonly selectedProduct = signal<Product | null>(null);
   protected readonly formOpen = signal(false);
+  protected readonly deletingIds = signal<ReadonlySet<string>>(new Set());
+  protected readonly deleteError = signal('');
+
+  protected deleteProduct(product: Product) {
+    if (!confirm(`Delete "${product.name}"?`)) return;
+
+    this.deletingIds.update((ids) => new Set(ids).add(product.id));
+    this.deleteError.set('');
+
+    this.http.delete(`/api/products/${product.id}`).subscribe({
+      next: () => {
+        this.stopDeleting(product.id);
+        this.products.reload();
+      },
+      error: () => {
+        this.stopDeleting(product.id);
+        this.deleteError.set(`Couldn't delete "${product.name}".`);
+      },
+    });
+  }
+
+  private stopDeleting(id: string) {
+    this.deletingIds.update((ids) => {
+      const next = new Set(ids);
+      next.delete(id);
+      return next;
+    });
+  }
 }
