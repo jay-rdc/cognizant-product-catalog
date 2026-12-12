@@ -48,5 +48,21 @@ app.post('/api/products', async (req, res) => {
   res.status(201).location(`/api/products/${rows[0].id}`).json(rows[0]);
 });
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+app.get('/api/products/:id', async (req, res) => {
+  const { id } = req.params;
+  if (!UUID_REGEX.test(id)) return res.status(404).json({ error: 'Product not found' });
+
+  const { rows } = await pool.query(
+    `SELECT id, name, price::float8 AS price, category, created_at
+     FROM products
+     WHERE id = $1`,
+    [id]
+  );
+
+  if (rows.length === 0) return res.status(404).json({ error: 'Product not found' });
+  res.json(rows[0]);
+});
+
 const port = process.env.PORT ?? 3000;
 app.listen(port, () => console.log(`API listening on http://localhost:${port}`));
