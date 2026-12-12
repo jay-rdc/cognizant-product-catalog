@@ -11,7 +11,9 @@ app.get('/api/health', async (req, res) => {
 
 app.get('/api/products', async (req, res) => {
   const { rows } = await pool.query(
-    'SELECT id, name, price::float8 AS price, category, created_at FROM products ORDER BY created_at'
+    `SELECT id, name, price::float8 AS price, category, created_at
+     FROM products
+     ORDER BY created_at`
   );
   res.json(rows);
 });
