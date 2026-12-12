@@ -27,6 +27,13 @@
           <td>
             <button
               type="button"
+              (click)="selectedProduct.set(p); formOpen.set(true); productFormDialog.showModal()"
+              [attr.aria-label]="'Edit ' + p.name"
+            >
+              Edit
+            </button>
+            <button
+              type="button"
               (click)="deleteProduct(p)"
               [disabled]="deletingIds().has(p.id)"
               [attr.aria-label]="'Delete ' + p.name"

@@ -37,11 +37,13 @@ export class ProductForm {
   protected onSubmit() {
     submit(this.productForm, async () => {
       this.saveError.set('');
+      const existing = this.product();
+      const request = existing
+        ? this.http.put<Product>(`/api/products/${existing.id}`, this.model())
+        : this.http.post<Product>('/api/products', this.model());
+
       try {
-        const created = await firstValueFrom(
-          this.http.post<Product>('/api/products', this.model()),
-        );
-        this.saved.emit(created);
+        this.saved.emit(await firstValueFrom(request));
       } catch {
         this.saveError.set("Couldn't save the product.");
       }

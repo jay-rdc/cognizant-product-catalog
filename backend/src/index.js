@@ -18,8 +18,8 @@ app.get("/api/products", async (req, res) => {
   res.json(rows);
 });
 
-app.post("/api/products", async (req, res) => {
-  const { name, price, category } = req.body ?? {};
+function validateProduct(body) {
+  const { name, price, category } = body ?? {};
 
   const errors = [];
   if (typeof name !== "string" || !name.trim()) {
@@ -39,6 +39,14 @@ app.post("/api/products", async (req, res) => {
     errors.push("price must be a number between 0 and 99999999.99");
   }
 
+  return {
+    errors,
+    product: { name: name?.trim(), price, category: category?.trim() },
+  };
+}
+
+app.post("/api/products", async (req, res) => {
+  const { errors, product } = validateProduct(req.body);
   if (errors.length) {
     return res.status(400).json({ errors });
   }
@@ -47,7 +55,7 @@ app.post("/api/products", async (req, res) => {
     `INSERT INTO products (name, price, category)
      VALUES ($1, $2, $3)
      RETURNING id, name, price::float8 AS price, category, created_at`,
-    [name.trim(), price, category.trim()],
+    [product.name, product.price, product.category],
   );
 
   res.status(201).location(`/api/products/${rows[0].id}`).json(rows[0]);
@@ -70,6 +78,27 @@ app.get("/api/products/:id", async (req, res) => {
      FROM products
      WHERE id = $1`,
     [id],
+  );
+
+  if (rows.length === 0) {
+    return res.status(404).json({ error: "Product not found" });
+  }
+
+  res.json(rows[0]);
+});
+
+app.put("/api/products/:id", async (req, res) => {
+  const { errors, product } = validateProduct(req.body);
+  if (errors.length) {
+    return res.status(400).json({ errors });
+  }
+
+  const { rows } = await pool.query(
+    `UPDATE products
+     SET name = $1, price = $2, category = $3
+     WHERE id = $4
+     RETURNING id, name, price::float8 AS price, category, created_at`,
+    [product.name, product.price, product.category, req.params.id],
   );
 
   if (rows.length === 0) {
