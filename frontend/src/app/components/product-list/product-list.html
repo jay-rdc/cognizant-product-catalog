@@ -4,7 +4,17 @@
 
 @if (products.error()) {
   <p>Couldn't load products.</p>
-} @else if (products.hasValue()) {
+} @else if (productList(); as list) {
+  <label>
+    Category
+    <select #categorySelect (change)="category.set(categorySelect.value)">
+      <option value="" [selected]="category() === ''">All categories</option>
+      @for (c of categories.hasValue() ? categories.value() : []; track c) {
+        <option [value]="c" [selected]="c === category()">{{ c }}</option>
+      }
+    </select>
+  </label>
+
   @if (deleteError()) {
     <p role="alert">{{ deleteError() }}</p>
   }
@@ -19,7 +29,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (p of products.value(); track p.id) {
+      @for (p of list; track p.id) {
         <tr>
           <td>{{ p.name }}</td>
           <td>{{ p.category }}</td>
@@ -44,7 +54,9 @@
         </tr>
       } @empty {
         <tr>
-          <td colspan="4">No products yet.</td>
+          <td colspan="4">
+            {{ category() ? 'No products in "' + category() + '".' : 'No products yet.' }}
+          </td>
         </tr>
       }
     </tbody>
@@ -55,7 +67,7 @@
   @if (formOpen()) {
     <app-product-form
       [product]="selectedProduct()"
-      (saved)="productFormDialog.close(); products.reload()"
+      (saved)="productFormDialog.close(); refresh()"
       (cancelled)="productFormDialog.close()"
     />
   }

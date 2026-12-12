@@ -10,12 +10,26 @@ app.get("/api/health", async (req, res) => {
 });
 
 app.get("/api/products", async (req, res) => {
+  const category =
+    typeof req.query.category === "string" && req.query.category !== ""
+      ? req.query.category
+      : null;
+
   const { rows } = await pool.query(
     `SELECT id, name, price::float8 AS price, category, created_at
      FROM products
+     WHERE $1::text IS NULL OR category = $1
      ORDER BY created_at`,
+    [category],
   );
   res.json(rows);
+});
+
+app.get("/api/categories", async (req, res) => {
+  const { rows } = await pool.query(
+    "SELECT DISTINCT category FROM products ORDER BY category",
+  );
+  res.json(rows.map((row) => row.category));
 });
 
 function validateProduct(body) {
