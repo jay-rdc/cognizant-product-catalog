@@ -45,7 +45,7 @@ cd database
 docker compose up -d
 ```
 
-On the first start, Postgres creates the `product_catalog` database and runs `database/init.sql`, which creates the `products` table and one sample product. The data is kept in the `pgdata` Docker volume between restarts.
+On the first start, Postgres creates the `product_catalog` database and runs `database/init.sql`. That script creates the `products` table and adds 6 sample products in 3 categories: Furniture (3), Electronics (2) and Groceries (1). The data is kept in the `pgdata` Docker volume between restarts.
 
 ### 2. API
 
