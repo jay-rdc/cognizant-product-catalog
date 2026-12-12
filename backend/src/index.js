@@ -18,5 +18,35 @@ app.get('/api/products', async (req, res) => {
   res.json(rows);
 });
 
+app.post('/api/products', async (req, res) => {
+  const { name, price, category } = req.body ?? {};
+
+  const errors = [];
+  if (typeof name !== 'string' || !name.trim()) {
+    errors.push('name is required');
+  }
+
+  if (typeof category !== 'string' || !category.trim()) {
+    errors.push('category is required');
+  }
+
+  if (typeof price !== 'number' || !Number.isFinite(price) || price < 0 || price >= 1e8) {
+    errors.push('price must be a number between 0 and 99999999.99');
+  }
+
+  if (errors.length) {
+    return res.status(400).json({ errors });
+  }
+
+  const { rows } = await pool.query(
+    `INSERT INTO products (name, price, category)
+     VALUES ($1, $2, $3)
+     RETURNING id, name, price::float8 AS price, category, created_at`,
+    [name.trim(), price, category.trim()]
+  );
+
+  res.status(201).location(`/api/products/${rows[0].id}`).json(rows[0]);
+});
+
 const port = process.env.PORT ?? 3000;
 app.listen(port, () => console.log(`API listening on http://localhost:${port}`));
