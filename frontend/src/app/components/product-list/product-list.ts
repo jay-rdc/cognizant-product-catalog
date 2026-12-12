@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { Product } from '../shapes/product';
+import { Product } from '../../shapes/product';
 import { CurrencyPipe } from '@angular/common';
 
 @Component({
