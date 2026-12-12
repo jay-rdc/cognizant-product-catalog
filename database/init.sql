@@ -7,4 +7,9 @@ CREATE TABLE IF NOT EXISTS products (
 );
 
 INSERT INTO products (name, price, category) VALUES
-  ('Sample Product', 9.99, 'General');
+  ('Wooden Chair',     1499.00, 'Furniture'),
+  ('Oak Dining Table', 8999.00, 'Furniture'),
+  ('Bookshelf',        3250.00, 'Furniture'),
+  ('Wireless Mouse',    799.00, 'Electronics'),
+  ('USB-C Charger',    1150.00, 'Electronics'),
+  ('Ground Coffee',     349.50, 'Groceries');
