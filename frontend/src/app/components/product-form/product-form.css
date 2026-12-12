@@ -1,0 +1,16 @@
+form {
+  display: flex;
+  flex-direction: column;
+
+  > label {
+    display: flex;
+    flex-direction: column;
+  }
+
+  > .action-btns {
+    display: flex;
+    margin-top: 16px;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+}

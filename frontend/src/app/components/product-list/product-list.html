@@ -1,6 +1,8 @@
-@if (products.isLoading()) {
-  <p>Loading…</p>
-} @else if (products.error()) {
+<button type="button" (click)="formOpen.set(true); productFormDialog.showModal()">
+  Add Product
+</button>
+
+@if (products.error()) {
   <p>Couldn't load products.</p>
 } @else if (products.hasValue()) {
   <table>
@@ -26,3 +28,13 @@
     </tbody>
   </table>
 }
+
+<dialog #productFormDialog (close)="formOpen.set(false); selectedProduct.set(null)">
+  @if (formOpen()) {
+    <app-product-form
+      [product]="selectedProduct()"
+      (saved)="productFormDialog.close(); products.reload()"
+      (cancelled)="productFormDialog.close()"
+    />
+  }
+</dialog>
